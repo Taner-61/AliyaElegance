@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#C6A46A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AliyaElegance" />
+  <title>AliyaElegance Studio</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero branded-hero">
+      <div class="brand-block">
+        <img class="brand-logo" src="assets/aliya-elegance-logo.jpg" alt="Aliya Elegance Logo" />
+        <div>
+          <p class="eyebrow">AliyaElegance Studio V1.2</p>
+          <h1>AliyaElegance</h1>
+          <p class="subline">Artikel, Bestand, Verkäufe und Gewinn elegant im Blick.</p>
+        </div>
+      </div>
+      <button id="btnAdd" class="primary-btn" type="button">+ Artikel</button>
+    </header>
+
+    <section class="stats-grid" aria-label="Kennzahlen">
+      <article class="stat-card accent-blue"><span>Artikel</span><strong id="statItems">0</strong></article>
+      <article class="stat-card accent-purple"><span>Bestand</span><strong id="statStock">0</strong></article>
+      <article class="stat-card accent-cyan"><span>Lagerwert EK</span><strong id="statStockValue">0,00 €</strong></article>
+      <article class="stat-card accent-green"><span>Pot. Gewinn</span><strong id="statPotential">0,00 €</strong></article>
+      <article class="stat-card accent-orange"><span>Realisierter Gewinn</span><strong id="statRealized">0,00 €</strong></article>
+      <article class="stat-card accent-red"><span>Low Stock</span><strong id="statLowStock">0</strong></article>
+    </section>
+
+    <section class="toolbar">
+      <div class="search-wrap"><input id="searchInput" inputmode="search" placeholder="Artikel suchen…" /></div>
+      <select id="categoryFilter" aria-label="Kategorie filtern"><option value="">Alle Kategorien</option></select>
+      <button id="btnExportCsv" class="ghost-btn" type="button">CSV</button>
+      <button id="btnExportExcel" class="ghost-btn" type="button">Excel</button>
+      <button id="btnBackup" class="ghost-btn" type="button">Backup</button>
+      <label class="ghost-btn file-label">Import<input id="importFile" type="file" accept="application/json" hidden /></label>
+    </section>
+
+    <nav class="tabs" aria-label="Ansichten">
+      <button class="tab active" data-tab="articles" type="button">Artikel</button>
+      <button class="tab" data-tab="sales" type="button">Verkäufe</button>
+      <button class="tab" data-tab="months" type="button">Monate</button>
+    </nav>
+
+    <main>
+      <section id="articlesView" class="view active-view">
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">📦</div>
+          <h2>Noch keine Artikel</h2>
+          <p>Tippe auf <strong>+ Artikel</strong>, erfasse ein Bild, Einkaufspreis, Verkaufspreis und Bestand.</p>
+        </div>
+        <section id="cards" class="cards" aria-live="polite"></section>
+      </section>
+
+      <section id="salesView" class="view">
+        <div class="table-card">
+          <div class="section-head">
+            <div><p class="eyebrow">Verkaufsjournal</p><h2>Alle Verkäufe</h2></div>
+            <button id="btnClearSales" class="danger-btn small" type="button">Journal leeren</button>
+          </div>
+          <div class="table-scroll"><table id="salesTable"></table></div>
+        </div>
+      </section>
+
+      <section id="monthsView" class="view">
+        <div class="table-card">
+          <div class="section-head"><div><p class="eyebrow">Monatsübersicht</p><h2>Umsatz und Gewinn</h2></div></div>
+          <div class="table-scroll"><table id="monthsTable"></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="itemDialog" class="dialog">
+    <form id="itemForm" method="dialog" class="form-card">
+      <div class="dialog-head">
+        <div><p class="eyebrow">Artikel</p><h2 id="dialogTitle">Neuer Artikel</h2></div>
+        <button id="btnClose" class="icon-btn" type="button" aria-label="Schließen">×</button>
+      </div>
+      <input id="itemId" type="hidden" />
+
+      <label class="image-picker" for="imageInput">
+        <img id="imagePreview" alt="Artikelbild Vorschau" />
+        <span id="imageHint">Bild wählen oder Foto machen</span>
+        <input id="imageInput" type="file" accept="image/*" capture="environment" hidden />
+      </label>
+
+      <div class="form-grid">
+        <label>Artikelname<input id="nameInput" required placeholder="z. B. Tasche, Duft, Set…" /></label>
+        <label>Kategorie<input id="categoryInput" placeholder="z. B. Beauty, Kleidung…" /></label>
+        <label>Bestand<input id="quantityInput" type="number" min="0" step="1" value="1" required /></label>
+        <label>Verkauft<input id="soldInput" type="number" min="0" step="1" value="0" /></label>
+        <label>Einkaufspreis pro Stück<input id="buyInput" type="number" min="0" step="0.01" value="0" required /></label>
+        <label>Verkaufspreis pro Stück<input id="sellInput" type="number" min="0" step="0.01" value="0" required /></label>
+        <label>Kosten/Gebühren pro Stück<input id="feeInput" type="number" min="0" step="0.01" value="0" /></label>
+        <label>Low-Stock Grenze<input id="lowStockInput" type="number" min="0" step="1" value="2" /></label>
+        <label>Status<select id="statusInput"><option value="Aktiv">Aktiv</option><option value="Reserviert">Reserviert</option><option value="Ausverkauft">Ausverkauft</option></select></label>
+      </div>
+
+      <label>Notizen<textarea id="notesInput" rows="3" placeholder="Optional: Größe, Farbe, Bezugsquelle…"></textarea></label>
+
+      <div class="calc-preview">
+        <span>Gewinn/Stück: <strong id="previewMargin">0,00 €</strong></span>
+        <span>Lagerwert EK: <strong id="previewStockValue">0,00 €</strong></span>
+        <span>Pot. Gewinn: <strong id="previewPotential">0,00 €</strong></span>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="btnDelete" class="danger-btn" type="button">Löschen</button>
+        <button class="ghost-btn" type="button" id="btnCancel">Abbrechen</button>
+        <button class="primary-btn" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
